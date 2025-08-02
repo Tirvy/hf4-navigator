@@ -6,42 +6,45 @@
             </template>
         </UDrawer>
 
-        <UContainer>
-            <BoardMap />
-            <UDrawer title="setting" direction="left" :overlay="false">
+        <UContainer class="inset-y-0 flex-col flex max-h-screen">
+            <div class="overflow-hidden shrink">
+                <BoardMap class="shrink" />
+            </div>
 
-                <template #content>
-                    <form @submit="onSubmit">
-                        <UFormField label="Thrust">
-                            <UCheckbox v-model="settings.useThrust" />
-                        </UFormField>
-                        <UFormField label="Thrust">
-                            <UInputNumber v-model="settings.thrust" :min="0" :disabled="!settings.useThrust" />
-                        </UFormField>
-                        <UFormField label="Burn Cost">
-                            <UInputNumber v-model="settings.burnCost" :min="1" :disabled="!settings.useThrust" />
-                        </UFormField>
-                        <UFormField label="Bonus Pivots">
-                            <UInputNumber v-model="settings.bonusPivots" :min="0" />
-                        </UFormField>
-                        <UFormField label="ISRU">
-                            <UInputNumber v-model="settings.isru" :min="0" :max="4" />
-                        </UFormField>
-                    </form>
-                </template>
-            </UDrawer>
-            <UDrawer title="paths" direction="right" :overlay="false">
+            <div class="bg-default bottom-0 inset-x-0 flex justify-center">
+                <UDrawer title="setting" direction="left" :overlay="false">
+                    <UButton label="settings" />
 
-                <template #content>
-                    Input from and to points
-                </template>
-            </UDrawer>
+                    <template #content>
+                        <form @submit="onSubmit">
+                            <UFormField label="Thrust">
+                                <UCheckbox v-model="settings.useThrust" />
+                            </UFormField>
+                            <UFormField label="Thrust">
+                                <UInputNumber v-model="settings.thrust" :min="0" :disabled="!settings.useThrust" />
+                            </UFormField>
+                            <UFormField label="Burn Cost">
+                                <UInputNumber v-model="settings.burnCost" :min="1" :disabled="!settings.useThrust" />
+                            </UFormField>
+                            <UFormField label="Bonus Pivots">
+                                <UInputNumber v-model="settings.bonusPivots" :min="0" />
+                            </UFormField>
+                            <UFormField label="ISRU">
+                                <UInputNumber v-model="settings.isru" :min="0" :max="4" />
+                            </UFormField>
+                        </form>
+                    </template>
+                </UDrawer>
+
+                <UDrawer title="paths" direction="right" :overlay="false">
+                    <UButton label="paths" />
+
+                    <template #content>
+                        Input from and to points
+                    </template>
+                </UDrawer>
+            </div>
         </UContainer>
-
-        <UButtonGroup>
-            <UButton color="neutral" variant="subtle" label="settings" />
-            <UButton color="neutral" variant="outline" label="paths" />
-        </UButtonGroup>
     </UContainer>
 </template>
 

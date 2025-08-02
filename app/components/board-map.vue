@@ -40,6 +40,7 @@ function setupAfterLoad() {
   const panzoom = Panzoom(mapElem.value, {
     contain: 'outside'
   })
+  panzoom.pan(50, 50);
   console.log('panzoomed', mapElem.value);
 }
 </script>
