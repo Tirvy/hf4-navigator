@@ -8,7 +8,7 @@
 
         <UContainer class="inset-y-0 flex-col flex max-h-screen">
             <div class="overflow-hidden shrink">
-                <BoardMap class="shrink" />
+                <BoardMap class="shrink" :data-to-draw="dataToDraw" @map-click="handleMapClick" />
             </div>
 
             <div class="bg-default bottom-0 inset-x-0 flex justify-center">
@@ -49,6 +49,9 @@
 </template>
 
 <script setup lang="ts">
+import { getMapData, nearestPoint, canPath, drawPath, findPath } from '~/utils/map-functions';
+import type { PathData, PathNode } from '~/utils/map-functions';
+import type { MapData } from '~/utils/pathfinding/map-data';
 
 const settings = ref({
     useThrust: false,
@@ -65,6 +68,45 @@ const settings = ref({
 
 function onSubmit() {
     console.log(settings.value);
+}
+
+const pathOrigin = ref<string | null>(null);
+const pathData = ref<PathData | null>(null);
+const highlightedPath = ref<Array<PathNode>>([]);
+let mapData = getMapData();
+const dataToDraw = ref<{ path: Array<PathNode>, mapData: MapData | null }>({ path: [], mapData: null });
+
+function handleMapClick(mousePos: { x: number, y: number }) {
+
+    if (!mapData) {
+        mapData = getMapData();
+        if (!mapData) { return }
+        dataToDraw.value.mapData = mapData;
+    }
+    const closestId = nearestPoint(mousePos.x, mousePos.y, id => mapData.points[id]?.type !== 'decorative')
+    if (!closestId) { return }
+
+    if (pathData.value && pathOrigin.value && canPath(closestId, pathOrigin.value)) {
+        highlightedPath.value = drawPath(pathData.value, pathOrigin.value, closestId) || [];
+        console.log(highlightedPath);
+        endPathing()
+    } else {
+        beginPathing(closestId)
+    }
+
+    sendToDraw()
+}
+
+function sendToDraw() {
+    dataToDraw.value.path = highlightedPath.value;
+}
+function endPathing() {
+    pathOrigin.value = null;
+    pathData.value = null;
+}
+function beginPathing(originId: string) {
+    pathOrigin.value = originId
+    pathData.value = findPath(originId)
 }
 onSubmit();
 </script>
