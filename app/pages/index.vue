@@ -73,8 +73,8 @@ function onSubmit() {
 const pathOrigin = ref<string | null>(null);
 const pathData = ref<PathData | null>(null);
 const highlightedPath = ref<Array<PathNode>>([]);
-let mapData = getMapData();
-const dataToDraw = ref<{ path: Array<PathNode>, mapData: MapData | null }>({ path: [], mapData: null });
+let mapData: MapData | null = null;
+const dataToDraw = ref<{ path: Array<PathNode>, mapData: MapData | null }>({ path: [], mapData: mapData });
 
 function handleMapClick(mousePos: { x: number, y: number }) {
 
@@ -83,7 +83,8 @@ function handleMapClick(mousePos: { x: number, y: number }) {
         if (!mapData) { return }
         dataToDraw.value.mapData = mapData;
     }
-    const closestId = nearestPoint(mousePos.x, mousePos.y, id => mapData.points[id]?.type !== 'decorative')
+    const closestId = nearestPoint(mousePos.x, mousePos.y, id => mapData?.points[id]?.type !== 'decorative')
+    console.log('map click', mousePos, closestId);
     if (!closestId) { return }
 
     if (pathData.value && pathOrigin.value && canPath(closestId, pathOrigin.value)) {

@@ -7,6 +7,12 @@ import { dijkstra } from '../pathfinding/dijkstra';
 
 let mapData: MapData | null = null;
 
+const globalOptions = {
+  avoidHazards: false,
+  avoidRadBelts: false,
+  venusFlybyAvailable: true,
+};
+
 export type PathNode = {
   node: string;
   dir: null;

@@ -86,7 +86,7 @@ export function draw(canvas, mapData, highlightedPath, globalOptions, mousePos, 
       //   }
       // }
   }
-  if (highlightedPath) {
+  if (highlightedPath && highlightedPath.length > 0) {
     ctx.save()
     ctx.lineWidth = 20
     ctx.lineCap = 'round'

@@ -9,6 +9,8 @@
 <script lang="ts" setup>
 import HF4Map from '@/assets/map.jpg'
 import Panzoom from '@panzoom/panzoom'
+import { draw } from './board-map/draw-function.js'
+import type { MapData } from '~/utils/pathfinding/map-data';
 import type { PanzoomObject } from '@panzoom/panzoom/src/types.js';
 
 
@@ -16,11 +18,15 @@ const mainElem = useTemplateRef<HTMLDivElement>('main');
 const mapElem = useTemplateRef<HTMLImageElement>('map');
 const canvasElem = useTemplateRef<HTMLCanvasElement>('canvas');
 const panzoom = ref<PanzoomObject | null>(null);
+const lastMousePos = ref<{ x: number, y: number } | null>(null);
 const emit = defineEmits<{
   (e: 'map-click', pos: { x: number, y: number }): void
 }>();
 const props = defineProps<{
-  dataToDraw: { path: Array<{ id: string, x: number, y: number }> }
+  dataToDraw: {
+    path: Array<{ id: string, x: number, y: number }>,
+    mapData: MapData
+  }
 }>();
 
 onMounted(() => {
@@ -39,6 +45,7 @@ onMounted(() => {
 
 watchEffect(() => {
   console.log('drawing', props.dataToDraw);
+  draw(canvasElem.value!, props.dataToDraw.mapData, props.dataToDraw.path, {}, lastMousePos.value, null);
 });
 
 function setupAfterLoad() {
@@ -65,15 +72,14 @@ function handleClick(event: PointerEvent) {
   console.log(panzoom.value?.getPan(), panzoom.value?.getScale());
 
 
-  const mousePos = getClickCoords(event);
-  emit('map-click', mousePos);
+  lastMousePos.value = getClickCoords(event);
+  emit('map-click', lastMousePos.value);
 }
 function getClickCoords(event: PointerEvent) {
 
   const rect = canvasElem.value!.getBoundingClientRect()
-  const x = event.clientX - rect.left
-  const y = event.clientY - rect.top
-  console.log("x: " + x + " y: " + y);
+  const x = event.offsetX / rect.width;
+  const y = event.offsetY / rect.height;
   return { x, y }
 }
 </script>
